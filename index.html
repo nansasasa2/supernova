@@ -1,1 +1,990 @@
 
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>กิจกรรม 2.3 วิวัฒนาการของดาวฤกษ์ - สไลด์นำเสนอ</title>
+    <!-- โหลด Tailwind CSS สำหรับจัดเลย์เอาต์ที่ยืดหยุ่นและรองรับทุกหน้าจอ -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- โหลดฟอนต์ Prompt และ Sarabun สำหรับภาษาไทยที่ทันสมัยและอ่านง่าย -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600;700&family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ตั้งค่าฟอนต์หลักและธีมอวกาศ */
+        body {
+            font-family: 'Prompt', 'Sarabun', sans-serif;
+            background-color: #050814;
+            color: #f8fafc;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* พื้นหลังเนบิวลาและอวกาศลึก */
+        .space-bg {
+            background: radial-gradient(ellipse at 18% 20%, rgba(30, 58, 138, 0.28) 0%, transparent 50%),
+                        radial-gradient(ellipse at 82% 80%, rgba(124, 45, 18, 0.22) 0%, transparent 50%),
+                        radial-gradient(circle at 50% 50%, #0b1124 0%, #03050c 100%);
+        }
+
+        /* การเปลี่ยนผ่านของสไลด์ */
+        .slide {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(18px) scale(0.985);
+            transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 3.75rem 1.25rem 5.25rem 1.25rem;
+            overflow-y: auto;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+        }
+
+        /* เอฟเฟกต์กระจกฝ้าสำหรับกล่องเนื้อหา */
+        .glass-card {
+            background: rgba(15, 23, 42, 0.68);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.75);
+        }
+
+        /* --- แอนิเมชันกราฟิกดาวฤกษ์แต่ละระยะ --- */
+
+        /* 1. ดาวฤกษ์ก่อนเกิด (Protostar) - จานฝุ่นหมุนวนสีส้มแดง */
+        .protostar-disk {
+            width: 190px;
+            height: 190px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, #450a0a, #9a3412, #ea580c, #7c2d12, #450a0a);
+            box-shadow: 0 0 45px rgba(234, 88, 12, 0.5), inset 0 0 28px #000;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform: rotateX(55deg);
+            animation: spinSlow 10s linear infinite;
+        }
+        .protostar-core {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #fef08a 10%, #f97316 55%, #dc2626 95%);
+            box-shadow: 0 0 28px #fb923c, 0 0 55px #ea580c;
+            transform: rotateX(-55deg);
+            animation: pulseGlow 2.5s ease-in-out infinite alternate;
+        }
+
+        /* 2. ดาวฤกษ์มวลมากในแถบลำดับหลัก (Massive Main Sequence) - สีฟ้าขาวสว่างจ้า */
+        .massive-star {
+            width: 165px;
+            height: 165px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #ffffff 15%, #bae6fd 45%, #38bdf8 75%, #0284c7 100%);
+            box-shadow: 0 0 50px #38bdf8, 0 0 100px rgba(56, 189, 248, 0.65), inset -12px -12px 28px rgba(3, 105, 161, 0.85);
+            animation: pulseStar 3s ease-in-out infinite alternate;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 3. ดาวยักษ์ใหญ่แดง (Red Supergiant) - ขยายใหญ่และแสดงชั้นโครงสร้าง */
+        .red-supergiant {
+            width: 195px;
+            height: 195px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #ef4444 40%, #b91c1c 80%, #7f1d1d 100%);
+            box-shadow: 0 0 60px rgba(239, 68, 68, 0.65);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: breatheLarge 4s ease-in-out infinite alternate;
+        }
+        /* ชั้นธาตุภายในดาวยักษ์ใหญ่แดง */
+        .shell-he { width: 142px; height: 142px; border-radius: 50%; background: rgba(249, 115, 22, 0.85); display: flex; align-items: center; justify-content: center; border: 1px dashed rgba(255,255,255,0.35); }
+        .shell-c  { width: 104px; height: 104px; border-radius: 50%; background: rgba(234, 179, 8, 0.9); display: flex; align-items: center; justify-content: center; border: 1px dashed rgba(255,255,255,0.4); }
+        .shell-si { width: 68px; height: 68px; border-radius: 50%; background: rgba(168, 85, 247, 0.85); display: flex; align-items: center; justify-content: center; border: 1px dashed rgba(255,255,255,0.45); }
+        .shell-fe { width: 36px; height: 36px; border-radius: 50%; background: radial-gradient(circle, #f1f5f9, #475569); box-shadow: 0 0 14px #fff; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #0f172a; }
+
+        /* 4. ซูเปอร์โนวา (Supernova) - การระเบิดรุนแรง */
+        .supernova-wrap {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .supernova-shockwave {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,255,255,0.95) 5%, rgba(253,224,71,0.85) 25%, rgba(249,115,22,0.55) 50%, rgba(168,85,247,0.35) 72%, transparent 85%);
+            animation: explodePulse 2.2s ease-out infinite;
+        }
+        .supernova-rays {
+            position: absolute;
+            width: 210px;
+            height: 210px;
+            background: repeating-conic-gradient(from 0deg, rgba(254, 240, 138, 0.5) 0deg 8deg, transparent 8deg 24deg);
+            border-radius: 50%;
+            mask-image: radial-gradient(circle, black 20%, transparent 72%);
+            -webkit-mask-image: radial-gradient(circle, black 20%, transparent 72%);
+            animation: spinSlow 14s linear infinite;
+        }
+
+        /* 5. ดาวนิวตรอน (Neutron Star / Pulsar) - หมุนเร็วพร้อมลำแสงแม่เหล็ก */
+        .neutron-wrap {
+            position: relative;
+            width: 215px;
+            height: 215px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .neutron-beam-group {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: spinFast 3.2s linear infinite;
+        }
+        .neutron-beam {
+            width: 225px;
+            height: 28px;
+            background: linear-gradient(90deg, transparent 0%, rgba(56, 189, 248, 0.85) 45%, #ffffff 50%, rgba(56, 189, 248, 0.85) 55%, transparent 100%);
+            clip-path: polygon(0 20%, 50% 46%, 100% 20%, 100% 80%, 50% 54%, 0 80%);
+            filter: blur(1px);
+        }
+        .neutron-field {
+            position: absolute;
+            width: 145px;
+            height: 98px;
+            border: 2px solid rgba(125, 211, 252, 0.35);
+            border-radius: 50%;
+            transform: rotate(25deg);
+        }
+        .neutron-field-2 {
+            position: absolute;
+            width: 180px;
+            height: 122px;
+            border: 1.5px dashed rgba(167, 139, 250, 0.35);
+            border-radius: 50%;
+            transform: rotate(25deg);
+        }
+        .neutron-core {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #ffffff 30%, #38bdf8 80%, #1d4ed8 100%);
+            box-shadow: 0 0 25px #fff, 0 0 50px #38bdf8;
+            z-index: 10;
+        }
+
+        /* สไตล์ปุ่มตัวเลือกควิซ */
+        .quiz-option {
+            transition: all 0.25s ease;
+        }
+        .quiz-option:hover:not(:disabled) {
+            transform: translateX(4px);
+            background-color: rgba(30, 41, 59, 0.9);
+            border-color: rgba(56, 189, 248, 0.6);
+        }
+
+        /* Keyframes */
+        @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes spinFast { from { transform: rotate(-25deg); } to { transform: rotate(335deg); } }
+        @keyframes pulseGlow { from { transform: scale(0.95); opacity: 0.9; } to { transform: scale(1.08); opacity: 1; } }
+        @keyframes pulseStar { from { transform: scale(0.96); box-shadow: 0 0 40px #38bdf8; } to { transform: scale(1.04); box-shadow: 0 0 70px #7dd3fc; } }
+        @keyframes breatheLarge { from { transform: scale(0.97); } to { transform: scale(1.03); } }
+        @keyframes explodePulse {
+            0% { transform: scale(0.75); opacity: 1; }
+            70% { transform: scale(1.12); opacity: 0.85; }
+            100% { transform: scale(0.75); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="space-bg h-screen w-screen relative">
+
+    <!-- แคนวาสพื้นหลังดาวระยิบระยับ -->
+    <canvas id="starfield" class="fixed inset-0 pointer-events-none z-0"></canvas>
+
+    <!-- แถบความคืบหน้า (Progress Bar) ด้านบนสุด -->
+    <div class="fixed top-0 left-0 right-0 h-1.5 bg-slate-900 z-30">
+        <div id="progressBar" class="h-full bg-gradient-to-r from-sky-400 via-amber-400 to-rose-400 transition-all duration-500" style="width: 12.5%;"></div>
+    </div>
+
+    <!-- แถบหัวข้อด้านบนแบบมินิมอล (แสดงในสไลด์เนื้อหา) -->
+    <header id="topBar" class="fixed top-2 left-0 right-0 z-20 px-4 sm:px-6 py-2 flex justify-between items-center opacity-0 transition-opacity duration-300 pointer-events-none">
+        <div class="flex items-center gap-2 bg-slate-900/75 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-slate-700/60">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+            <span class="text-xs sm:text-sm text-slate-300 font-medium">กิจกรรม 2.3 วิวัฒนาการของดาวฤกษ์</span>
+        </div>
+        <div class="bg-amber-500/20 border border-amber-400/40 text-amber-200 px-3.5 py-1 rounded-full text-xs sm:text-sm font-semibold">
+            มวลตั้งต้น: 9M₀ ≤ M &lt; 25M₀
+        </div>
+    </header>
+
+    <!-- ================= สไลด์ที่ 1: หน้าปก ================= -->
+    <section class="slide active z-10" data-slide="0">
+        <div class="max-w-4xl w-full text-center flex flex-col items-center">
+            <!-- กราฟิกวงโคจรและดาวฤกษ์หน้าปก -->
+            <div class="relative w-36 h-36 sm:w-44 sm:h-44 mb-4 flex items-center justify-center">
+                <div class="absolute inset-0 rounded-full border border-sky-400/30 animate-[spin_18s_linear_infinite]">
+                    <span class="w-3 h-3 bg-sky-300 rounded-full absolute -top-1.5 left-1/2 shadow-[0_0_12px_#7dd3fc]"></span>
+                </div>
+                <div class="absolute inset-4 rounded-full border border-dashed border-amber-400/40 animate-[spin_12s_linear_infinite_reverse]">
+                    <span class="w-2.5 h-2.5 bg-amber-400 rounded-full absolute -bottom-1 left-1/2 shadow-[0_0_10px_#fbbf24]"></span>
+                </div>
+                <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-tr from-orange-600 via-amber-400 to-yellow-100 shadow-[0_0_55px_rgba(251,146,60,0.85)] flex items-center justify-center">
+                    <div class="w-12 h-12 rounded-full bg-white/40 blur-sm"></div>
+                </div>
+            </div>
+
+            <div class="inline-block px-4 py-1 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-300 text-xs sm:text-sm font-medium mb-3">
+                รายวิชาโลก ดาราศาสตร์ และอวกาศ • สสวท.
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-white via-sky-100 to-amber-200 mb-3 leading-tight">
+                กิจกรรม 2.3 วิวัฒนาการของดาวฤกษ์
+            </h1>
+
+            <div class="glass-card px-6 py-4 rounded-2xl border-amber-400/30 max-w-2xl w-full mt-1">
+                <p class="text-base sm:text-xl font-semibold text-amber-300">
+                    กรณีศึกษา: กลุ่มดาวฤกษ์มวลมาก (<span class="text-white">9M₀ ≤ M &lt; 25M₀</span>)
+                </p>
+                <div class="mt-3 pt-3 border-t border-slate-700/70 text-left text-xs sm:text-sm text-slate-300 space-y-1.5">
+                    <div class="font-semibold text-sky-300">จุดประสงค์การเรียนรู้:</div>
+                    <p>• อธิบายกระบวนการเกิดและลำดับวิวัฒนาการของดาวฤกษ์ที่สัมพันธ์กับมวลตั้งต้น</p>
+                    <p>• วิเคราะห์การเปลี่ยนแปลงสมบัติทางกายภาพและปฏิกิริยานิวเคลียร์ในแต่ละช่วงวัย</p>
+                </div>
+            </div>
+
+            <p class="text-slate-400 text-xs sm:text-sm mt-5 animate-bounce">
+                กดปุ่ม "ถัดไป" หรือปุ่มลูกศร → เพื่อเริ่มนำเสนอ (มีคำถามทบทวนท้ายบทเรียน 2 ข้อ)
+            </p>
+        </div>
+    </section>
+
+    <!-- ================= สไลด์ที่ 2: ระยะที่ 1 เนบิวลาและดาวฤกษ์ก่อนเกิด ================= -->
+    <section class="slide z-10" data-slide="1">
+        <div class="max-w-5xl w-full">
+            <div class="text-center mb-5">
+                <span class="px-3.5 py-1 rounded-full bg-orange-500/20 border border-orange-400/40 text-orange-300 text-xs sm:text-sm font-bold">
+                    ระยะที่ 1 • Protostar Stage
+                </span>
+                <h2 class="text-2xl sm:text-4xl font-bold text-white mt-2">เนบิวลาและดาวฤกษ์ก่อนเกิด (Protostar)</h2>
+            </div>
+
+            <div class="glass-card rounded-3xl p-6 sm:p-8 border-orange-500/35 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                <!-- กราฟิกจำลอง -->
+                <div class="md:col-span-5 flex flex-col items-center justify-center">
+                    <div class="h-48 flex items-center justify-center">
+                        <div class="protostar-disk">
+                            <div class="protostar-core"></div>
+                        </div>
+                    </div>
+                    <span class="text-xs text-orange-300 mt-3 bg-orange-950/70 px-3.5 py-1 rounded-full border border-orange-500/30">
+                        จานฝุ่นและแก๊สหมุนวนรอบแกนกลางร้อน
+                    </span>
+                </div>
+
+                <!-- รายละเอียดเนื้อหา -->
+                <div class="md:col-span-7 space-y-4">
+                    <div class="bg-slate-950/50 p-4 rounded-2xl border border-slate-800">
+                        <h3 class="text-base sm:text-lg font-bold text-orange-300 mb-1.5">1. การยุบตัวของเนบิวลา (Nebula Collapse)</h3>
+                        <p class="text-slate-200 text-sm sm:text-base leading-relaxed">
+                            เริ่มต้นจากกลุ่มแก๊ส (ส่วนใหญ่เป็นไฮโดรเจนและฮีเลียม) และฝุ่นในอวกาศที่หนาแน่นเกิดการยุบตัวรวมกันภายใต้<b>แรงโน้มถ่วง</b>ของตัวมันเอง
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-950/50 p-4 rounded-2xl border border-slate-800">
+                        <h3 class="text-base sm:text-lg font-bold text-amber-300 mb-1.5">2. การเกิดจานหมุนและการเพิ่มอุณหภูมิ</h3>
+                        <p class="text-slate-200 text-sm sm:text-base leading-relaxed">
+                            มวลสารหมุนรอบศูนย์กลางเร็วขึ้นจนแผ่ออกเป็น<b>จานสะสมมวล (Accretion Disk)</b> ขณะที่แกนกลางถูกอัดแน่นจนอุณหภูมิและความดันสูงขึ้นเรื่อยๆ เปล่งแสงสีส้มแดงในช่วงคลื่นอินฟราเรด
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 text-center">
+                        <div class="bg-orange-500/10 border border-orange-500/30 p-3 rounded-xl">
+                            <div class="text-xs text-orange-300">แหล่งพลังงานหลัก</div>
+                            <div class="text-sm sm:text-base font-bold text-white mt-0.5">พลังงานศักย์โน้มถ่วง</div>
+                        </div>
+                        <div class="bg-orange-500/10 border border-orange-500/30 p-3 rounded-xl">
+                            <div class="text-xs text-orange-300">สถานะปฏิกิริยา</div>
+                            <div class="text-sm sm:text-base font-bold text-white mt-0.5">ยังไม่เกิดฟิวชันที่แกนกลาง</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= สไลด์ที่ 3: ระยะที่ 2 ดาวฤกษ์ในแถบลำดับหลัก ================= -->
+    <section class="slide z-10" data-slide="2">
+        <div class="max-w-5xl w-full">
+            <div class="text-center mb-5">
+                <span class="px-3.5 py-1 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-300 text-xs sm:text-sm font-bold">
+                    ระยะที่ 2 • Massive Main Sequence Star
+                </span>
+                <h2 class="text-2xl sm:text-4xl font-bold text-white mt-2">ดาวฤกษ์มวลมากในแถบลำดับหลัก</h2>
+            </div>
+
+            <div class="glass-card rounded-3xl p-6 sm:p-8 border-sky-500/35 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                <!-- กราฟิกจำลอง -->
+                <div class="md:col-span-5 flex flex-col items-center justify-center">
+                    <div class="h-48 flex items-center justify-center">
+                        <div class="massive-star">
+                            <div class="text-center text-slate-900 font-bold text-xs bg-white/80 px-2.5 py-1 rounded-full shadow">
+                                4H ➔ He + พลังงาน
+                            </div>
+                        </div>
+                    </div>
+                    <span class="text-xs text-sky-300 mt-3 bg-sky-950/70 px-3.5 py-1 rounded-full border border-sky-500/30">
+                        สเปกตรัมสีฟ้าขาว • อุณหภูมิผิว &gt; 10,000 K
+                    </span>
+                </div>
+
+                <!-- รายละเอียดเนื้อหา -->
+                <div class="md:col-span-7 space-y-4">
+                    <div class="bg-slate-950/50 p-4 rounded-2xl border border-slate-800">
+                        <h3 class="text-base sm:text-lg font-bold text-sky-300 mb-1.5">1. ปฏิกิริยาเทอร์มอนิวเคลียร์ฟิวชัน &amp; สมดุลอุทกสถิต</h3>
+                        <p class="text-slate-200 text-sm sm:text-base leading-relaxed">
+                            เมื่ออุณหภูมิแกนกลางสูงเกิน 15 ล้านเคลวิน จะเริ่มหลอม<b>ไฮโดรเจน (H) เป็นฮีเลียม (He)</b> แรงดันรังสีจากภายในจะสมดุลกับแรงโน้มถ่วง (สมดุลอุทกสถิต) ทำให้ดาวคงขนาดได้อย่างเสถียร
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-950/50 p-4 rounded-2xl border border-slate-800">
+                        <h3 class="text-base sm:text-lg font-bold text-cyan-300 mb-1.5">2. เผาไหม้รุนแรง สว่างมาก แต่อายุขัยสั้น</h3>
+                        <p class="text-slate-200 text-sm sm:text-base leading-relaxed">
+                            เพราะมีมวลมาก (9–25 เท่าของดวงอาทิตย์) แรงกดดันที่แกนกลางจึงสูงมาก ทำให้เกิดปฏิกิริยาฟิวชันในอัตราที่รวดเร็ว ดาวจึงส่องสว่างเจิดจ้าเป็น<b>สีฟ้าขาว</b> และใช้เชื้อเพลิงหมดอย่างรวดเร็ว
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2.5 text-center">
+                        <div class="bg-sky-500/10 border border-sky-500/30 p-2.5 rounded-xl">
+                            <div class="text-[11px] text-sky-300">สีและอุณหภูมิผิว</div>
+                            <div class="text-xs sm:text-sm font-bold text-white mt-0.5">สีฟ้าขาว (&gt;10,000 K)</div>
+                        </div>
+                        <div class="bg-sky-500/10 border border-sky-500/30 p-2.5 rounded-xl">
+                            <div class="text-[11px] text-sky-300">กำลังส่องสว่าง</div>
+                            <div class="text-xs sm:text-sm font-bold text-white mt-0.5">สูงกว่าดวงอาทิตย์มาก</div>
+                        </div>
+                        <div class="bg-sky-500/10 border border-sky-500/30 p-2.5 rounded-xl">
+                            <div class="text-[11px] text-sky-300">อายุขัยช่วงนี้</div>
+                            <div class="text-xs sm:text-sm font-bold text-amber-300 mt-0.5">สั้น (ไม่กี่สิบล้านปี)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= สไลด์ที่ 4: ระยะที่ 3 ดาวยักษ์ใหญ่แดง ================= -->
+    <section class="slide z-10" data-slide="3">
+        <div class="max-w-5xl w-full">
+            <div class="text-center mb-5">
+                <span class="px-3.5 py-1 rounded-full bg-red-500/20 border border-red-400/40 text-red-300 text-xs sm:text-sm font-bold">
+                    ระยะที่ 3 • Red Supergiant Stage
+                </span>
+                <h2 class="text-2xl sm:text-4xl font-bold text-white mt-2">ดาวยักษ์ใหญ่แดง (Red Supergiant)</h2>
+            </div>
+
+            <div class="glass-card rounded-3xl p-6 sm:p-8 border-red-500/35 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                <!-- กราฟิกจำลองโครงสร้างชั้นธาตุ -->
+                <div class="md:col-span-5 flex flex-col items-center justify-center">
+                    <div class="h-52 flex items-center justify-center">
+                        <div class="red-supergiant">
+                            <div class="shell-he" title="ชั้นฮีเลียม">
+                                <div class="shell-c" title="ชั้นคาร์บอน/ออกซิเจน">
+                                    <div class="shell-si" title="ชั้นซิลิคอน">
+                                        <div class="shell-fe" title="แกนเหล็ก">Fe</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap justify-center gap-1.5 mt-3 text-[11px]">
+                        <span class="px-2 py-0.5 rounded bg-red-900/80 text-red-200">เปลือก H</span>
+                        <span class="px-2 py-0.5 rounded bg-orange-800/80 text-orange-200">He</span>
+                        <span class="px-2 py-0.5 rounded bg-yellow-800/80 text-yellow-200">C / O</span>
+                        <span class="px-2 py-0.5 rounded bg-purple-900/80 text-purple-200">Si</span>
+                        <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-900 font-bold">แกนเหล็ก (Fe)</span>
+                    </div>
+                </div>
+
+                <!-- รายละเอียดเนื้อหา -->
+                <div class="md:col-span-7 space-y-4">
+                    <div class="bg-slate-950/50 p-4 rounded-2xl border border-slate-800">
+                        <h3 class="text-base sm:text-lg font-bold text-red-400 mb-1.5">1. เปลือกนอกขยายตัวมหาศาล &amp; อุณหภูมิผิวลดลง</h3>
+                        <p class="text-slate-200 text-sm sm:text-base leading-relaxed">
+                            เมื่อไฮโดรเจนที่แกนกลางหมดลง แกนฮีเลียมจะยุบตัวและร้อนขึ้น ทำให้เปลือกนอกขยายตัวออกอย่างมหาศาลจนมีขนาดใหญ่โตมาก พื้นที่ผิวที่เพิ่มขึ้นทำให้อุณหภูมิผิวลดต่ำลงจึงเห็นเป็น<b>สีส้มแดง</b>
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-950/50 p-4 rounded-2xl border border-slate-800">
+                        <h3 class="text-base sm:text-lg font-bold text-amber-300 mb-1.5">2. การหลอมธาตุหนักเป็นชั้นๆ คล้ายหัวหอม</h3>
+                        <p class="text-slate-200 text-sm sm:text-base leading-relaxed">
+                            แกนกลางที่มีอุณหภูมิสูงจัดจะเกิดฟิวชันหลอมธาตุที่หนักขึ้นต่อเนื่องเป็นลำดับ:<br>
+                            <span class="inline-block mt-1.5 font-semibold text-amber-200 bg-slate-900 px-3 py-1 rounded-lg border border-amber-500/30 text-xs sm:text-sm">
+                                ฮีเลียม (He) ➔ คาร์บอน (C) ➔ ออกซิเจน (O) ➔ นีออน (Ne) ➔ ซิลิคอน (Si) ➔ แกนเหล็ก (Fe)
+                            </span>
+                        </p>
+                    </div>
+
+                    <div class="bg-red-500/10 border border-red-500/30 p-3 rounded-xl text-xs sm:text-sm text-red-200">
+                        <b>จุดวิกฤต:</b> การหลอม<b>ธาตุเหล็ก (Fe)</b> ไม่ปลดปล่อยพลังงานออกมา แต่กลับดูดกลืนพลังงาน ทำให้แกนกลางไม่สามารถต้านทานแรงโน้มถ่วงได้อีกต่อไป
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= สไลด์ที่ 5: ระยะที่ 4 ซูเปอร์โนวา ================= -->
+    <section class="slide z-10" data-slide="4">
+        <div class="max-w-5xl w-full">
+            <div class="text-center mb-5">
+                <span class="px-3.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs sm:text-sm font-bold">
+                    ระยะที่ 4 • Supernova Explosion
+                </span>
+                <h2 class="text-2xl sm:text-4xl font-bold text-white mt-2">การระเบิดซูเปอร์โนวา (Supernova)</h2>
+            </div>
+
+            <div class="glass-card rounded-3xl p-6 sm:p-8 border-amber-500/35 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                <!-- กราฟิกจำลอง -->
+                <div class="md:col-span-5 flex flex-col items-center justify-center">
+                    <div class="h-48 flex items-center justify-center">
+                        <div class="supernova-wrap">
+                            <div class="supernova-rays"></div>
+                            <div class="supernova-shockwave"></div>
+                        </div>
+                    </div>
+                    <span class="text-xs text-amber-300 mt-3 bg-amber-950/70 px-3.5 py-1 rounded-full border border-amber-500/30">
+                        ส่องสว่างจ้าชั่วขณะเทียบเท่าทั้งกาแล็กซี
+                    </span>
+                </div>
+
+                <!-- รายละเอียดเนื้อหา -->
+                <div class="md:col-span-7 space-y-4">
+                    <div class="bg-slate-950/50 p-4 rounded-2xl border border-slate-800">
+                        <h3 class="text-base sm:text-lg font-bold text-amber-300 mb-1.5">1. แกนเหล็กยุบตัวฉับพลัน &amp; คลื่นกระแทก</h3>
+                        <p class="text-slate-200 text-sm sm:text-base leading-relaxed">
+                            เมื่อปฏิกิริยาฟิวชันสิ้นสุดลงที่<b>แกนเหล็ก (Fe)</b> แรงโน้มถ่วงมหาศาลบีบอัดให้แกนกลางยุบตัวลงอย่างฉับพลันภายในเสี้ยววินาที ก่อนจะเกิด<b>คลื่นกระแทก (Shockwave)</b> สะท้อนกลับออกมาอย่างรุนแรง
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-950/50 p-4 rounded-2xl border border-slate-800">
+                        <h3 class="text-base sm:text-lg font-bold text-yellow-300 mb-1.5">2. แหล่งกำเนิดธาตุหนักกว่าเหล็กในเอกภพ</h3>
+                        <p class="text-slate-200 text-sm sm:text-base leading-relaxed">
+                            พลังงานมหาศาลจากการระเบิดทำให้เกิดปฏิกิริยานิวเคลียร์สร้าง<b>ธาตุที่หนักกว่าเหล็ก</b> เช่น <b>ทองคำ (Au), เงิน (Ag), ยูเรเนียม (U)</b> และสาดกระจายมวลสารเหล่านี้กลับคืนสู่อวกาศเพื่อเป็นวัตถุดิบของดาวฤกษ์รุ่นใหม่
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 text-center">
+                        <div class="bg-amber-500/10 border border-amber-500/30 p-3 rounded-xl">
+                            <div class="text-xs text-amber-300">ความสว่างขณะระเบิด</div>
+                            <div class="text-sm sm:text-base font-bold text-white mt-0.5">สว่างกว่าดวงอาทิตย์นับพันล้านเท่า</div>
+                        </div>
+                        <div class="bg-amber-500/10 border border-amber-500/30 p-3 rounded-xl">
+                            <div class="text-xs text-amber-300">ผลลัพธ์หลังการระเบิด</div>
+                            <div class="text-sm sm:text-base font-bold text-white mt-0.5">เนบิวลาซากซูเปอร์โนวา + แกนกลาง</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= สไลด์ที่ 6: ระยะที่ 5 ซากดาวฤกษ์ ดาวนิวตรอน ================= -->
+    <section class="slide z-10" data-slide="5">
+        <div class="max-w-5xl w-full">
+            <div class="text-center mb-5">
+                <span class="px-3.5 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 text-xs sm:text-sm font-bold">
+                    ระยะที่ 5 • Stellar Remnant (9M₀ ≤ M &lt; 25M₀)
+                </span>
+                <h2 class="text-2xl sm:text-4xl font-bold text-white mt-2">ซากดาวฤกษ์: ดาวนิวตรอน (Neutron Star)</h2>
+            </div>
+
+            <div class="glass-card rounded-3xl p-6 sm:p-8 border-cyan-400/40 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                <!-- กราฟิกดาวนิวตรอน -->
+                <div class="md:col-span-5 flex flex-col items-center justify-center">
+                    <div class="neutron-wrap">
+                        <div class="neutron-field-2"></div>
+                        <div class="neutron-field"></div>
+                        <div class="neutron-beam-group">
+                            <div class="neutron-beam"></div>
+                        </div>
+                        <div class="neutron-core"></div>
+                    </div>
+                    <span class="text-xs text-cyan-300 mt-2 bg-cyan-950/70 px-3.5 py-1 rounded-full border border-cyan-500/30">
+                        พัลซาร์ (Pulsar): หมุนเร็ว + แผ่ลำคลื่นแม่เหล็กไฟฟ้า
+                    </span>
+                </div>
+
+                <!-- คำอธิบาย -->
+                <div class="md:col-span-7 space-y-4">
+                    <div class="bg-slate-950/50 p-4 rounded-2xl border border-slate-800">
+                        <h3 class="text-base sm:text-lg font-bold text-cyan-300 mb-1.5">1. การรวมตัวเป็นนิวตรอนภายใต้แรงโน้มถ่วง</h3>
+                        <p class="text-slate-200 text-sm sm:text-base leading-relaxed">
+                            สำหรับดาวฤกษ์มวลตั้งต้นช่วง <b>9M₀ ≤ M &lt; 25M₀</b> แกนกลางที่เหลือหลังการระเบิดซูเปอร์โนวาจะถูกบีบอัดอย่างรุนแรงจน<b>โปรตอนและอิเล็กตรอนรวมตัวกันกลายเป็นนิวตรอน</b>ทั้งหมด
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="bg-slate-950/60 p-4 rounded-2xl border border-cyan-500/25">
+                            <div class="text-cyan-400 font-bold text-sm mb-1">ขนาดเล็กจิ๋วแต่หนาแน่นสุดขีด</div>
+                            <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
+                                มีมวลประมาณ 1.4–2 เท่าของดวงอาทิตย์ แต่อัดอยู่ในทรงกลมเส้นผ่านศูนย์กลางเพียง <b>~20 กิโลเมตร</b> (เนื้อสาร 1 ช้อนชาหนักนับพันล้านตัน)
+                            </p>
+                        </div>
+                        <div class="bg-slate-950/60 p-4 rounded-2xl border border-cyan-500/25">
+                            <div class="text-cyan-400 font-bold text-sm mb-1">หมุนรอบตัวเองเร็วมาก (พัลซาร์)</div>
+                            <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
+                                หมุนรอบตัวเองได้หลายสิบถึงหลายร้อยรอบต่อวินาที พร้อมปลดปล่อยลำคลื่นวิทยุและรังสีออกมาเป็นจังหวะจากขั้วแม่เหล็ก
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= สไลด์ที่ 7: สรุปความสัมพันธ์ระหว่างมวลตั้งต้นและจุดจบ ================= -->
+    <section class="slide z-10" data-slide="6">
+        <div class="max-w-6xl w-full">
+            <div class="text-center mb-4">
+                <h2 class="text-2xl sm:text-4xl font-bold text-white">สรุปความสัมพันธ์ระหว่างมวลตั้งต้นและจุดจบ</h2>
+                <p class="text-slate-300 text-xs sm:text-base mt-1">"มวลตั้งต้น" คือปัจจัยสำคัญที่สุดที่กำหนดเส้นทางวิวัฒนาการและวาระสุดท้ายของดาวฤกษ์</p>
+            </div>
+
+            <!-- แผนภาพลำดับ 5 ขั้นตอนของกลุ่มที่ศึกษา -->
+            <div class="glass-card rounded-2xl p-3.5 sm:p-5 mb-4 border-slate-700/80">
+                <div class="text-xs sm:text-sm font-semibold text-amber-300 mb-2.5 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    สรุปลำดับวิวัฒนาการของดาวฤกษ์มวลมาก (9M₀ ≤ M &lt; 25M₀)
+                </div>
+
+                <div class="flex flex-col md:flex-row items-center justify-between gap-2">
+                    <div class="flex-1 w-full bg-slate-900/85 border border-orange-500/40 rounded-xl p-2.5 text-center">
+                        <div class="text-xs text-orange-300 font-bold">1. ดาวฤกษ์ก่อนเกิด</div>
+                        <div class="text-[11px] text-slate-400">ยุบตัวจากเนบิวลา</div>
+                    </div>
+                    <div class="text-slate-400 font-bold rotate-90 md:rotate-0">➔</div>
+                    <div class="flex-1 w-full bg-slate-900/85 border border-sky-500/40 rounded-xl p-2.5 text-center">
+                        <div class="text-xs text-sky-300 font-bold">2. แถบลำดับหลัก</div>
+                        <div class="text-[11px] text-slate-400">สีฟ้าขาว สว่างมาก</div>
+                    </div>
+                    <div class="text-slate-400 font-bold rotate-90 md:rotate-0">➔</div>
+                    <div class="flex-1 w-full bg-slate-900/85 border border-red-500/40 rounded-xl p-2.5 text-center">
+                        <div class="text-xs text-red-300 font-bold">3. ดาวยักษ์ใหญ่แดง</div>
+                        <div class="text-[11px] text-slate-400">ขยายตัว / แกนเหล็ก</div>
+                    </div>
+                    <div class="text-slate-400 font-bold rotate-90 md:rotate-0">➔</div>
+                    <div class="flex-1 w-full bg-slate-900/85 border border-amber-500/40 rounded-xl p-2.5 text-center">
+                        <div class="text-xs text-amber-300 font-bold">4. ซูเปอร์โนวา</div>
+                        <div class="text-[11px] text-slate-400">ระเบิดอย่างรุนแรง</div>
+                    </div>
+                    <div class="text-slate-400 font-bold rotate-90 md:rotate-0">➔</div>
+                    <div class="flex-1 w-full bg-cyan-950/70 border-2 border-cyan-400 rounded-xl p-2.5 text-center">
+                        <div class="text-xs text-cyan-300 font-bold">5. ดาวนิวตรอน</div>
+                        <div class="text-[11px] text-cyan-200">ซากแกนกลางหนาแน่นสูง</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ตารางเปรียบเทียบ 3 กลุ่มมวลตั้งต้น -->
+            <div class="glass-card rounded-2xl overflow-hidden border-slate-700/80">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-slate-900/90 text-slate-200 border-b border-slate-700">
+                                <th class="p-3 sm:p-4">กลุ่มดาวฤกษ์</th>
+                                <th class="p-3 sm:p-4">มวลตั้งต้น (M₀)</th>
+                                <th class="p-3 sm:p-4">ระยะบั้นปลาย</th>
+                                <th class="p-3 sm:p-4">จุดจบ / ซากดาวฤกษ์</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800/80">
+                            <tr class="hover:bg-slate-800/30">
+                                <td class="p-3 sm:p-4 font-medium text-yellow-200">มวลน้อยถึงปานกลาง</td>
+                                <td class="p-3 sm:p-4 font-bold text-white">M &lt; 9M₀</td>
+                                <td class="p-3 sm:p-4 text-slate-300">ดาวยักษ์แดง</td>
+                                <td class="p-3 sm:p-4">
+                                    <span class="bg-slate-800 text-slate-200 px-2.5 py-1 rounded-lg font-semibold">เนบิวลาดาวเคราะห์ + ดาวแคระขาว</span>
+                                </td>
+                            </tr>
+                            <tr class="bg-amber-500/15 border-l-4 border-amber-400">
+                                <td class="p-3 sm:p-4 font-bold text-amber-300">ดาวฤกษ์มวลมาก (กลุ่มที่ศึกษา)</td>
+                                <td class="p-3 sm:p-4 font-bold text-white">9M₀ ≤ M &lt; 25M₀</td>
+                                <td class="p-3 sm:p-4 text-red-300 font-medium">ดาวยักษ์ใหญ่แดง</td>
+                                <td class="p-3 sm:p-4">
+                                    <span class="bg-cyan-400 text-slate-950 px-2.5 py-1 rounded-lg font-bold shadow">ซูเปอร์โนวา + ดาวนิวตรอน</span>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-slate-800/30">
+                                <td class="p-3 sm:p-4 font-medium text-purple-300">ดาวฤกษ์มวลมากที่สุด</td>
+                                <td class="p-3 sm:p-4 font-bold text-white">M ≥ 25M₀</td>
+                                <td class="p-3 sm:p-4 text-slate-300">ดาวยักษ์ใหญ่แดง / น้ำเงิน</td>
+                                <td class="p-3 sm:p-4">
+                                    <span class="bg-purple-950/90 border border-purple-500/40 text-purple-200 px-2.5 py-1 rounded-lg font-semibold">ซูเปอร์โนวา + หลุมดำ</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= สไลด์ที่ 8: คำถามทบทวนท้ายบทเรียน (Interactive Quiz) ================= -->
+    <section class="slide z-10" data-slide="7">
+        <div class="max-w-6xl w-full">
+            <div class="text-center mb-4">
+                <span class="px-3.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs sm:text-sm font-bold">
+                    Interactive Quiz • ทดสอบความเข้าใจ
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1.5">คำถามทบทวนท้ายการนำเสนอ (2 ข้อ)</h2>
+                <p class="text-slate-300 text-xs sm:text-sm">คลิกเลือกคำตอบที่ถูกต้อง หรือกดปุ่ม "แสดงเฉลย" เพื่อดูคำอธิบาย</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                <!-- ข้อที่ 1 -->
+                <div class="glass-card rounded-3xl p-5 sm:p-6 border-sky-500/30 flex flex-col justify-between" id="quiz-card-1">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="px-3 py-1 rounded-full bg-sky-500/20 text-sky-300 text-xs font-bold">คำถามข้อที่ 1</span>
+                            <button onclick="revealAnswer(1)" class="text-xs px-3 py-1 rounded-full bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 font-semibold transition">
+                                กดดูเฉลย
+                            </button>
+                        </div>
+
+                        <h3 class="text-base sm:text-lg font-bold text-white mb-4 leading-snug">
+                            ปฏิกิริยาเทอร์มอนิวเคลียร์ฟิวชันในแกนกลางของ "ดาวยักษ์ใหญ่แดง" จะหลอมสร้างธาตุต่อเนื่องไปจนสิ้นสุดที่ธาตุใด ก่อนเกิดการระเบิดซูเปอร์โนวา?
+                        </h3>
+
+                        <div class="space-y-2.5" id="options-1">
+                            <button onclick="checkQuiz(1, 0)" class="quiz-option w-full text-left p-3 rounded-xl bg-slate-900/80 border border-slate-700 text-sm text-slate-200 flex items-center gap-3">
+                                <span class="w-7 h-7 rounded-lg bg-slate-800 flex items-center justify-center font-bold text-sky-300 shrink-0">ก</span>
+                                <span>ฮีเลียม (He)</span>
+                            </button>
+                            <button onclick="checkQuiz(1, 1)" class="quiz-option w-full text-left p-3 rounded-xl bg-slate-900/80 border border-slate-700 text-sm text-slate-200 flex items-center gap-3">
+                                <span class="w-7 h-7 rounded-lg bg-slate-800 flex items-center justify-center font-bold text-sky-300 shrink-0">ข</span>
+                                <span>คาร์บอน (C)</span>
+                            </button>
+                            <button onclick="checkQuiz(1, 2)" class="quiz-option w-full text-left p-3 rounded-xl bg-slate-900/80 border border-slate-700 text-sm text-slate-200 flex items-center gap-3">
+                                <span class="w-7 h-7 rounded-lg bg-slate-800 flex items-center justify-center font-bold text-sky-300 shrink-0">ค</span>
+                                <span>เหล็ก (Fe)</span>
+                            </button>
+                            <button onclick="checkQuiz(1, 3)" class="quiz-option w-full text-left p-3 rounded-xl bg-slate-900/80 border border-slate-700 text-sm text-slate-200 flex items-center gap-3">
+                                <span class="w-7 h-7 rounded-lg bg-slate-800 flex items-center justify-center font-bold text-sky-300 shrink-0">ง</span>
+                                <span>ทองคำ (Au)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- กล่องเฉลยข้อ 1 -->
+                    <div id="feedback-1" class="hidden mt-4 p-3.5 rounded-2xl text-xs sm:text-sm leading-relaxed"></div>
+                </div>
+
+                <!-- ข้อที่ 2 -->
+                <div class="glass-card rounded-3xl p-5 sm:p-6 border-cyan-500/30 flex flex-col justify-between" id="quiz-card-2">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 text-xs font-bold">คำถามข้อที่ 2</span>
+                            <button onclick="revealAnswer(2)" class="text-xs px-3 py-1 rounded-full bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 font-semibold transition">
+                                กดดูเฉลย
+                            </button>
+                        </div>
+
+                        <h3 class="text-base sm:text-lg font-bold text-white mb-4 leading-snug">
+                            ดาวฤกษ์มวลมากที่มีมวลตั้งต้นอยู่ในช่วง <span class="text-amber-300">9M₀ ≤ M &lt; 25M₀</span> เมื่อสิ้นสุดอายุขัยและเกิดซูเปอร์โนวาแล้ว แกนกลางที่เหลือจะกลายเป็นซากดาวฤกษ์ชนิดใด?
+                        </h3>
+
+                        <div class="space-y-2.5" id="options-2">
+                            <button onclick="checkQuiz(2, 0)" class="quiz-option w-full text-left p-3 rounded-xl bg-slate-900/80 border border-slate-700 text-sm text-slate-200 flex items-center gap-3">
+                                <span class="w-7 h-7 rounded-lg bg-slate-800 flex items-center justify-center font-bold text-cyan-300 shrink-0">ก</span>
+                                <span>ดาวแคระขาว (White Dwarf)</span>
+                            </button>
+                            <button onclick="checkQuiz(2, 1)" class="quiz-option w-full text-left p-3 rounded-xl bg-slate-900/80 border border-slate-700 text-sm text-slate-200 flex items-center gap-3">
+                                <span class="w-7 h-7 rounded-lg bg-slate-800 flex items-center justify-center font-bold text-cyan-300 shrink-0">ข</span>
+                                <span>ดาวนิวตรอน (Neutron Star)</span>
+                            </button>
+                            <button onclick="checkQuiz(2, 2)" class="quiz-option w-full text-left p-3 rounded-xl bg-slate-900/80 border border-slate-700 text-sm text-slate-200 flex items-center gap-3">
+                                <span class="w-7 h-7 rounded-lg bg-slate-800 flex items-center justify-center font-bold text-cyan-300 shrink-0">ค</span>
+                                <span>หลุมดำ (Black Hole)</span>
+                            </button>
+                            <button onclick="checkQuiz(2, 3)" class="quiz-option w-full text-left p-3 rounded-xl bg-slate-900/80 border border-slate-700 text-sm text-slate-200 flex items-center gap-3">
+                                <span class="w-7 h-7 rounded-lg bg-slate-800 flex items-center justify-center font-bold text-cyan-300 shrink-0">ง</span>
+                                <span>เนบิวลาดาวเคราะห์ (Planetary Nebula)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- กล่องเฉลยข้อ 2 -->
+                    <div id="feedback-2" class="hidden mt-4 p-3.5 rounded-2xl text-xs sm:text-sm leading-relaxed"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= แถบควบคุมด้านล่าง ================= -->
+    <footer class="fixed bottom-3 left-1/2 -translate-x-1/2 z-30 w-[94%] max-w-2xl">
+        <div class="glass-card rounded-full px-4 py-2 flex items-center justify-between border-slate-700/80">
+            <!-- ปุ่มก่อนหน้า -->
+            <button id="prevBtn" class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-xs sm:text-sm font-medium text-white transition active:scale-95">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                <span>ก่อนหน้า</span>
+            </button>
+
+            <!-- จุดบอกหน้าและตัวเลข -->
+            <div class="flex items-center gap-2.5">
+                <div id="dotsContainer" class="hidden sm:flex items-center gap-1.5"></div>
+                <span id="slideCounter" class="text-xs sm:text-sm font-semibold text-slate-200 bg-slate-900/90 px-3 py-1 rounded-full border border-slate-700">
+                    1 / 8
+                </span>
+            </div>
+
+            <!-- ปุ่มถัดไป & เต็มหน้าจอ -->
+            <div class="flex items-center gap-2">
+                <button id="nextBtn" class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-sky-600 hover:bg-sky-500 disabled:opacity-40 disabled:cursor-not-allowed text-xs sm:text-sm font-medium text-white transition shadow-lg shadow-sky-600/30 active:scale-95">
+                    <span>ถัดไป</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </button>
+
+                <button id="fullscreenBtn" title="โหมดเต็มหน้าจอ (Fullscreen)" class="p-2 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 transition active:scale-95">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // --- 1. ระบบพื้นหลังดาวระยิบระยับ (Starfield Canvas) ---
+        const canvas = document.getElementById('starfield');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initStars();
+        }
+
+        function initStars() {
+            stars = [];
+            const count = Math.floor((canvas.width * canvas.height) / 7500);
+            for (let i = 0; i < count; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: Math.random() * 1.6 + 0.3,
+                    alpha: Math.random(),
+                    speed: (Math.random() * 0.015) + 0.004,
+                    driftY: (Math.random() * 0.15) + 0.03
+                });
+            }
+        }
+
+        function animateStars() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            stars.forEach(star => {
+                star.alpha += star.speed;
+                if (star.alpha > 1 || star.alpha < 0.15) star.speed = -star.speed;
+                star.y -= star.driftY;
+                if (star.y < 0) star.y = canvas.height;
+
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${star.alpha})`;
+                ctx.fill();
+            });
+            requestAnimationFrame(animateStars);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        animateStars();
+
+        // --- 2. ระบบควบคุมสไลด์ (Presentation Navigation) ---
+        const slides = document.querySelectorAll('.slide');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const slideCounter = document.getElementById('slideCounter');
+        const dotsContainer = document.getElementById('dotsContainer');
+        const topBar = document.getElementById('topBar');
+        const progressBar = document.getElementById('progressBar');
+        const fullscreenBtn = document.getElementById('fullscreenBtn');
+
+        let currentSlide = 0;
+        const totalSlides = slides.length;
+
+        // สร้างจุดบอกหน้าสไลด์
+        slides.forEach((_, idx) => {
+            const dot = document.createElement('button');
+            dot.className = 'w-2 h-2 rounded-full transition-all duration-300 bg-slate-600 hover:bg-slate-400';
+            dot.setAttribute('aria-label', `ไปยังสไลด์ที่ ${idx + 1}`);
+            dot.addEventListener('click', () => goToSlide(idx));
+            dotsContainer.appendChild(dot);
+        });
+
+        function updateUI() {
+            slides.forEach((slide, idx) => {
+                slide.classList.toggle('active', idx === currentSlide);
+                if (idx === currentSlide) slide.scrollTop = 0;
+            });
+
+            // อัปเดตตัวเลข แถบความคืบหน้า และปุ่ม
+            slideCounter.textContent = `${currentSlide + 1} / ${totalSlides}`;
+            progressBar.style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.disabled = currentSlide === totalSlides - 1;
+
+            // ซ่อนแถบหัวข้อในหน้าปก และแสดงในสไลด์เนื้อหา
+            topBar.style.opacity = currentSlide === 0 ? '0' : '1';
+
+            // อัปเดตจุดบอกหน้า
+            const dots = dotsContainer.querySelectorAll('button');
+            dots.forEach((dot, idx) => {
+                if (idx === currentSlide) {
+                    dot.className = 'w-5 h-2 rounded-full transition-all duration-300 bg-sky-400';
+                } else {
+                    dot.className = 'w-2 h-2 rounded-full transition-all duration-300 bg-slate-600 hover:bg-slate-400';
+                }
+            });
+        }
+
+        function goToSlide(index) {
+            if (index >= 0 && index < totalSlides) {
+                currentSlide = index;
+                updateUI();
+            }
+        }
+
+        prevBtn.addEventListener('click', () => goToSlide(currentSlide - 1));
+        nextBtn.addEventListener('click', () => goToSlide(currentSlide + 1));
+
+        // ควบคุมด้วยคีย์บอร์ด (ลูกศรซ้าย/ขวา และ Spacebar)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                goToSlide(currentSlide + 1);
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                goToSlide(currentSlide - 1);
+            }
+        });
+
+        // ระบบปัดหน้าจอ (Swipe) สำหรับมือถือ/แท็บเล็ต
+        let touchStartX = 0;
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        document.addEventListener('touchend', (e) => {
+            const touchEndX = e.changedTouches[0].screenX;
+            const diff = touchStartX - touchEndX;
+            if (Math.abs(diff) > 55) {
+                if (diff > 0) goToSlide(currentSlide + 1);
+                else goToSlide(currentSlide - 1);
+            }
+        }, { passive: true });
+
+        // โหมดเต็มหน้าจอ (Fullscreen)
+        fullscreenBtn.addEventListener('click', () => {
+            try {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen();
+                } else if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            } catch (err) {
+                console.warn('Fullscreen not supported in this frame:', err);
+            }
+        });
+
+        // --- 3. ระบบคำถามทบทวนท้ายบทเรียน (Interactive Quiz) ---
+        const quizData = {
+            1: {
+                correctIndex: 2, // ค. เหล็ก (Fe)
+                explanation: '<b>เฉลย: ข้อ ค. เหล็ก (Fe)</b> — ดาวยักษ์ใหญ่แดงจะเกิดปฏิกิริยาฟิวชันหลอมธาตุหนักเป็นชั้นๆ จนถึงแกนเหล็ก (Fe) ซึ่งไม่ปลดปล่อยพลังงานออกมาอีก จึงยุบตัวและเกิดการระเบิดซูเปอร์โนวา'
+            },
+            2: {
+                correctIndex: 1, // ข. ดาวนิวตรอน
+                explanation: '<b>เฉลย: ข้อ ข. ดาวนิวตรอน (Neutron Star)</b> — ดาวฤกษ์ช่วงมวล 9M₀ ≤ M < 25M₀ หลังระเบิดซูเปอร์โนวา แกนกลางจะอัดแน่นจนกลายเป็นดาวนิวตรอน (หากมวล ≥ 25M₀ จึงจะกลายเป็นหลุมดำ)'
+            }
+        };
+
+        function checkQuiz(questionNum, selectedIndex) {
+            const data = quizData[questionNum];
+            const optionsContainer = document.getElementById(`options-${questionNum}`);
+            const buttons = optionsContainer.querySelectorAll('button');
+            const feedback = document.getElementById(`feedback-${questionNum}`);
+            const isCorrect = selectedIndex === data.correctIndex;
+
+            buttons.forEach((btn, idx) => {
+                btn.disabled = true;
+                btn.classList.remove('border-slate-700', 'bg-slate-900/80');
+                if (idx === data.correctIndex) {
+                    btn.classList.add('bg-emerald-500/25', 'border-emerald-400', 'text-emerald-100', 'font-semibold');
+                } else if (idx === selectedIndex && !isCorrect) {
+                    btn.classList.add('bg-rose-500/25', 'border-rose-400', 'text-rose-200');
+                } else {
+                    btn.classList.add('bg-slate-900/40', 'border-slate-800', 'opacity-50');
+                }
+            });
+
+            feedback.classList.remove('hidden', 'bg-emerald-500/20', 'border-emerald-400/50', 'text-emerald-200', 'bg-rose-500/20', 'border-rose-400/50', 'text-rose-200');
+            if (isCorrect) {
+                feedback.classList.add('bg-emerald-500/20', 'border', 'border-emerald-400/50', 'text-emerald-100');
+                feedback.innerHTML = `<div class="font-bold text-emerald-300 mb-1">✓ ถูกต้อง!</div>${data.explanation}`;
+            } else {
+                feedback.classList.add('bg-rose-500/20', 'border', 'border-rose-400/50', 'text-rose-100');
+                feedback.innerHTML = `<div class="font-bold text-rose-300 mb-1">✕ ยังไม่ถูก ลองดูเฉลยด้านล่าง:</div>${data.explanation}`;
+            }
+        }
+
+        function revealAnswer(questionNum) {
+            const data = quizData[questionNum];
+            const optionsContainer = document.getElementById(`options-${questionNum}`);
+            const buttons = optionsContainer.querySelectorAll('button');
+            const feedback = document.getElementById(`feedback-${questionNum}`);
+
+            buttons.forEach((btn, idx) => {
+                btn.disabled = true;
+                btn.classList.remove('border-slate-700', 'bg-slate-900/80');
+                if (idx === data.correctIndex) {
+                    btn.classList.add('bg-emerald-500/25', 'border-emerald-400', 'text-emerald-100', 'font-semibold');
+                } else {
+                    btn.classList.add('bg-slate-900/40', 'border-slate-800', 'opacity-50');
+                }
+            });
+
+            feedback.classList.remove('hidden', 'bg-rose-500/20', 'border-rose-400/50', 'text-rose-100');
+            feedback.classList.add('bg-emerald-500/20', 'border', 'border-emerald-400/50', 'text-emerald-100');
+            feedback.innerHTML = data.explanation;
+        }
+
+        // เริ่มต้นแสดงสไลด์แรก
+        updateUI();
+    </script>
+</body>
+</html>
